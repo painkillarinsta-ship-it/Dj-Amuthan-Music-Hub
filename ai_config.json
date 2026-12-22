@@ -1,0 +1,27 @@
+{
+  "mode": "offline-first",
+  "source_separation": {
+    "engine": "demucs",
+    "model": "htdemucs",
+    "optional": true,
+    "install_command": "python -m pip install demucs",
+    "first_run_may_download_model": true
+  },
+  "local_chat": {
+    "engine": "ollama",
+    "base_url": "http://127.0.0.1:11434",
+    "model": "",
+    "optional": true
+  },
+  "online_provider": {
+    "configured": false,
+    "base_url": "",
+    "model": "",
+    "api_key_env": "AMUTHAN_AI_API_KEY",
+    "note": "Optional OpenAI-compatible endpoint. Set configured, base_url, model and the named environment variable explicitly."
+  },
+  "music_generation": {
+    "engine": "procedural-synth",
+    "note": "Generates original synthesized rhythm and bass; this is not a trained music AI model."
+  }
+}

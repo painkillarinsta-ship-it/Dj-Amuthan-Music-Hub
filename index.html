@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080611">
+  <meta name="description" content="DJ AMUTHAN Ultimate AI Music Studio — offline DJ audio processing, library, restoration and music tools.">
+  <title>DJ AMUTHAN | Ultimate AI Music Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="led-wall" aria-hidden="true"></div>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="DJ AMUTHAN home"><span class="brand-mark">DJ</span><span>DJ <b>AMUTHAN</b><small>ULTIMATE AI MUSIC STUDIO</small></span></a>
+    <div class="top-actions"><div class="live-pill"><i></i><span id="engineStatus">OFFLINE STUDIO</span></div><div class="mode-switch" role="group" aria-label="Studio mode"><button class="mode-btn active" id="offlineMode" type="button" aria-pressed="true">OFFLINE</button><button class="mode-btn" id="onlineMode" type="button" aria-pressed="false">ONLINE</button></div></div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">NEXT GENERATION SOUND EXPERIENCE</p>
+        <h1>FEEL THE <span>BASS.</span><br>OWN THE SOUND.</h1>
+        <p class="sub">Shape your sound with a live DJ audio chain, immersive effects and reactive RGB visuals.</p>
+        <label class="upload-btn" for="audioFile">＋ SELECT YOUR SONG</label>
+        <input id="audioFile" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac">
+        <p class="file-name" id="fileName">Choose an audio file to start</p>
+        <div class="hero-pills"><span>LOCAL PROCESSING</span><span>REAL-TIME AUDIO</span><span>NO UPLOAD</span></div>
+      </div>
+      <div class="speaker-stage" aria-label="Audio-reactive subwoofer visual">
+        <div class="laser laser-a"></div><div class="laser laser-b"></div><div class="laser laser-c"></div>
+        <div class="speaker-glow"></div>
+        <div class="speaker-box">
+          <div class="speaker-ring ring-outer"><div class="speaker-ring ring-mid"><div class="cone"><div class="dustcap"></div></div></div></div>
+          <div class="speaker-label">AMUTHAN <span>SUBWOOFER</span></div>
+        </div>
+        <div class="stage-eq" id="heroEq" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="section-head"><div><p class="eyebrow">YOUR LOCAL COLLECTION</p><h2>MUSIC LIBRARY</h2></div><span class="section-note" id="libraryStatus">Saved playlists stay in this browser</span></section>
+    <section class="panel library-panel" id="dropZone">
+      <div class="library-toolbar">
+        <label class="upload-btn library-picker" for="libraryFiles">＋ ADD TRACKS</label>
+        <input id="libraryFiles" type="file" accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a,.aac" multiple>
+        <label class="folder-picker" for="folderFiles">▣ ADD FOLDER</label>
+        <input id="folderFiles" type="file" accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a,.aac" multiple webkitdirectory directory>
+        <input id="librarySearch" class="library-search" type="search" placeholder="Search your library…" aria-label="Search music library">
+        <select id="playlistSelect" aria-label="Playlist"><option value="All Tracks">All Tracks</option></select>
+        <select id="folderSelect" aria-label="Library folder"><option value="All Folders">All Folders</option></select>
+        <button id="newPlaylistBtn" type="button">＋ PLAYLIST</button>
+        <button id="newFolderBtn" type="button">＋ FOLDER</button>
+        <button id="savePlaylistBtn" type="button">SAVE LIST</button>
+        <button id="shuffleBtn" type="button" aria-pressed="false">⤨ SHUFFLE OFF</button>
+        <button id="repeatBtn" type="button" aria-pressed="false">↻ REPEAT OFF</button>
+      </div>
+      <div class="library-message" id="libraryMessage" aria-live="polite">Drop audio files here or add music from your computer. Files are stored only in this browser.</div>
+      <div class="library-list" id="libraryList" role="list"></div>
+      <div class="playlist-notice">Folder access is granted by your browser when you choose a folder; websites cannot silently scan your computer.</div>
+    </section>
+
+    <section class="player panel" aria-label="Audio player">
+      <div class="track-info"><div class="disc">♫</div><div class="track-text"><b id="trackTitle">YOUR TRACK</b><small id="trackStatus">Select a local audio file to begin</small></div>
+        <button id="compareBtn" class="compare-btn" type="button" aria-pressed="false">BEFORE / AFTER: AFTER</button>
+      </div>
+      <div class="waveform" aria-hidden="true"><canvas id="waveform"></canvas></div>
+      <div class="transport">
+        <button id="playBtn" class="primary" type="button">▶ PLAY</button><button id="stopBtn" type="button">■ STOP</button>
+        <button id="previousBtn" type="button" aria-label="Previous track">|◀ PREV</button>
+        <button id="nextBtn" type="button" aria-label="Next track">NEXT ▶|</button>
+        <button id="loopBtn" type="button" aria-pressed="false">↻ LOOP OFF</button>
+        <button id="exportBtn" type="button">● RECORD EXPORT</button>
+        <div class="timeline"><span id="currentTime">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek"><span id="duration">0:00</span></div>
+        <div class="master-volume"><label for="volume">VOL</label><input id="volume" type="range" min="0" max="2" step=".01" value=".8" aria-label="Master volume"></div>
+      </div>
+      <a id="processedDownload" class="processed-download" hidden>⬇ DOWNLOAD PROCESSED AUDIO</a>
+      <audio id="audio" preload="metadata"></audio>
+      <p class="error-message" id="playerError" role="alert" hidden></p>
+    </section>
+
+    <section class="section-head"><div><p class="eyebrow">SOUND SHAPING</p><h2>DJ CONTROL DECK</h2></div><span class="section-note">LIVE PROCESSING · BROWSER AUDIO ENGINE</span></section>
+    <section class="deck-grid">
+      <article class="panel control-card bass-card">
+        <div class="card-title"><span class="icon">〰</span><div><h3>BASS STUDIO</h3><small>Safe, controlled low-frequency power</small></div><span class="status-dot"></span></div>
+        <div class="preset-row">
+          <button class="preset active" data-preset="normal" type="button">NORMAL</button>
+          <button class="preset" data-preset="deep" type="button">DEEP BASS</button>
+          <button class="preset" data-preset="ultra" type="button">ULTRA BASS</button>
+          <button class="preset" data-preset="boost" type="button">BASS BOOST</button>
+          <button class="preset" data-preset="super" type="button">SUPER BASS</button>
+          <button class="preset" data-preset="soft" type="button">SOFT BASS</button>
+          <button class="preset" data-preset="clean" type="button">CLEAN BASS</button>
+          <button class="preset" data-preset="dj" type="button">DJ BASS BOOST</button>
+        </div>
+        <div class="knob-row">
+          <div class="knob-wrap"><div class="knob" id="bassKnob"><span id="bassValue">+4</span></div><label>SUBWOOFER BASS</label></div>
+          <div class="knob-wrap"><div class="knob" id="punchKnob"><span id="punchValue">+2</span></div><label>PUNCH</label></div>
+        </div>
+        <div class="range-line"><label for="lowFreq">LOW FREQUENCY</label><input id="lowFreq" type="range" min="40" max="250" value="90"><output id="lowFreqOut">90 Hz</output></div>
+        <div class="range-line"><label for="bassIntensity">BASS INTENSITY</label><input id="bassIntensity" type="range" min="0" max="100" value="45"><output id="bassIntensityOut">45%</output></div>
+        <p class="hint">Bass is capped and a limiter protects the output from excessive peaks.</p>
+      </article>
+
+      <article class="panel control-card effects-card">
+        <div class="card-title"><span class="icon purple">◉</span><div><h3>SPACE & TONE</h3><small>Shape the room and frequency range</small></div></div>
+        <div class="effect-list">
+          <div class="effect"><label><input type="checkbox" id="echoToggle"><span>Echo</span></label><input id="echo" type="range" min="0" max=".7" step=".01" value=".25"><output id="echoOut">25%</output></div>
+          <div class="effect"><label><input type="checkbox" id="delayToggle"><span>Delay</span></label><input id="delayLevel" type="range" min="0" max=".7" step=".01" value=".2"><output id="delayOut">20%</output></div>
+          <div class="effect"><label><input type="checkbox" id="reverbToggle"><span>Reverb</span></label><input id="reverb" type="range" min="0" max="1" step=".01" value=".25"><output id="reverbOut">25%</output></div>
+          <div class="effect"><label><input type="checkbox" id="surroundToggle"><span>3D Surround</span></label><input id="surround" type="range" min="0" max="1" step=".01" value=".35"><output id="surroundOut">35%</output></div>
+          <div class="effect"><label><input type="checkbox" id="stereoToggle" checked><span>Stereo Width</span></label><input id="stereo" type="range" min="0" max="1" step=".01" value=".5"><output id="stereoOut">50%</output></div>
+          <div class="effect"><label><input type="checkbox" id="flangerToggle"><span>Flanger</span></label><input id="flanger" type="range" min="0" max="1" step=".01" value=".2"><output id="flangerOut">20%</output></div>
+          <div class="effect"><label><input type="checkbox" id="phaserToggle"><span>Phaser</span></label><input id="phaser" type="range" min="0" max="1" step=".01" value=".2"><output id="phaserOut">20%</output></div>
+          <div class="effect"><label><input type="checkbox" id="chorusToggle"><span>Chorus</span></label><input id="chorus" type="range" min="0" max="1" step=".01" value=".2"><output id="chorusOut">20%</output></div>
+          <div class="effect"><label><input type="checkbox" id="distortionToggle"><span>Distortion</span></label><input id="distortion" type="range" min="0" max="1" step=".01" value=".1"><output id="distortionOut">10%</output></div>
+          <div class="effect"><label><input type="checkbox" id="noiseGateToggle"><span>Noise Gate</span></label><input id="noiseGate" type="range" min="-70" max="-20" step="1" value="-48"><output id="noiseGateOut">-48 dB</output></div>
+        </div>
+        <div class="range-line"><label for="treble">TREBLE</label><input id="treble" type="range" min="-12" max="12" value="0"><output id="trebleOut">0 dB</output></div>
+        <div class="range-line"><label for="mid">MID FREQUENCY</label><input id="mid" type="range" min="-12" max="12" value="0"><output id="midOut">0 dB</output></div>
+        <div class="range-line"><label for="pitch">PITCH</label><input id="pitch" type="range" min="-6" max="6" value="0"><output id="pitchOut">0 st</output></div>
+      </article>
+
+      <article class="panel control-card">
+        <div class="card-title"><span class="icon cyan">≋</span><div><h3>LIVE EQUALIZER</h3><small>10 / 20-band tone shaping</small></div></div>
+        <div class="eq-toolbar"><label for="eqBandMode">BANDS</label><select id="eqBandMode"><option value="10">10 BAND</option><option value="20">20 BAND</option></select><select id="eqPreset" aria-label="Equalizer preset"><option value="flat">Flat</option><option value="vocal">Vocal clarity</option><option value="bass">Bass lift</option><option value="bright">Bright</option></select><button id="saveEqPreset" type="button">SAVE CUSTOM</button></div>
+        <div class="eq-bars">
+          <div><input id="eq60" type="range" min="-12" max="12" value="3" aria-label="60 hertz equalizer"><label>60</label></div>
+          <div><input id="eq250" type="range" min="-12" max="12" value="2" aria-label="250 hertz equalizer"><label>250</label></div>
+          <div><input id="eq1k" type="range" min="-12" max="12" value="0" aria-label="1 kilohertz equalizer"><label>1K</label></div>
+          <div><input id="eq4k" type="range" min="-12" max="12" value="1" aria-label="4 kilohertz equalizer"><label>4K</label></div>
+          <div><input id="eq12k" type="range" min="-12" max="12" value="2" aria-label="12 kilohertz equalizer"><label>12K</label></div>
+        </div>
+        <div id="extraEqBars" class="eq-bars extra-eq-bars" hidden></div>
+        <div class="range-line"><label for="vocalClarity">VOCAL CLARITY</label><input id="vocalClarity" type="range" min="0" max="8" value="0"><output id="vocalClarityOut">0 dB</output></div>
+        <button id="eqToggle" class="wide-btn toggle-btn on" type="button" aria-pressed="true">EQUALIZER ON</button>
+        <button id="eqReset" class="wide-btn" type="button">RESET EQUALIZER</button>
+      </article>
+
+      <article class="panel control-card dynamics-card">
+        <div class="card-title"><span class="icon green">◈</span><div><h3>DYNAMICS & OUTPUT</h3><small>Control peaks and playback level</small></div></div>
+        <div class="effect-list">
+          <div class="effect"><label><input type="checkbox" id="compressorToggle" checked><span>Compressor</span></label><input id="compressor" type="range" min="0" max="1" step=".01" value=".45"><output id="compressorOut">45%</output></div>
+          <div class="effect"><label><input type="checkbox" id="limiterToggle" checked><span>Limiter</span></label><input id="limiter" type="range" min="-12" max="0" step=".5" value="-1"><output id="limiterOut">-1 dB</output></div>
+          <div class="effect"><label><input type="checkbox" id="normalizerToggle"><span>Normalizer</span></label><input id="normalizer" type="range" min="-12" max="12" step=".5" value="0"><output id="normalizerOut">0 dB</output></div>
+        </div>
+        <button id="masterBtn" type="button">AUTO MASTER · EXPORT WAV</button>
+        <audio id="masteredAudio" controls hidden></audio>
+        <a id="masteredDownload" class="stem-download" hidden>DOWNLOAD MASTERED WAV</a>
+        <p class="hint">Normalizer estimates the source peak locally when enabled. The limiter remains the final safety stage.</p>
+      </article>
+    </section>
+
+    <section class="section-head"><div><p class="eyebrow">LOCAL PRODUCTION TOOLS</p><h2>RESTORE & CREATE</h2></div><span class="section-note" id="backendStatus">Checking local audio tools…</span></section>
+    <section class="production-grid">
+      <article class="panel production-card">
+        <div class="card-title"><span class="icon purple">✧</span><div><h3>AMUTHAN AI · SONG RESTORATION</h3><small>Local filters reduce hiss and steady levels; no AI claims without a model</small></div></div>
+        <div class="production-actions"><label><input id="restoreDenoise" type="checkbox" checked> Hiss / noise reduction</label><label><input id="restoreClicks" type="checkbox" checked> Click reduction</label><label><input id="restoreVoice" type="checkbox" checked> Voice clarity</label><label><input id="restoreNormalize" type="checkbox" checked> Safe loudness</label></div>
+        <button id="restoreBtn" type="button">RESTORE CURRENT TRACK</button>
+        <audio id="restoredAudio" controls hidden></audio>
+        <a id="restoredDownload" class="stem-download" hidden>DOWNLOAD RESTORED WAV</a>
+        <p class="hint" id="restoreStatus">Requires the optional local Python service for rendered restoration. Browser EQ remains available offline.</p>
+      </article>
+      <article class="panel production-card">
+        <div class="card-title"><span class="icon cyan">♫</span><div><h3>AMUTHAN AI · MUSIC RECREATOR</h3><small>Generate an original synthesized backing groove</small></div></div>
+        <button id="analyzeTrackBtn" type="button">ANALYZE CURRENT TRACK</button>
+        <p class="hint" id="analysisStatus">Local duration, level and rough BPM analysis; not an AI quality score.</p>
+        <div class="range-line"><label for="recreateBpm">TEMPO</label><input id="recreateBpm" type="range" min="70" max="160" value="110"><output id="recreateBpmOut">110 BPM</output></div>
+        <label class="production-label" for="recreateStyle">ARRANGEMENT</label><select id="recreateStyle"><option value="electronic">Electronic</option><option value="house">House</option><option value="ambient">Ambient</option></select>
+        <button id="recreateBtn" type="button">GENERATE ORIGINAL BACKING</button>
+        <audio id="recreatedAudio" controls hidden></audio>
+        <a id="recreatedDownload" class="stem-download" hidden>DOWNLOAD BACKING WAV</a>
+        <p class="hint" id="recreateStatus">Creates a new procedural beat and bassline; it does not imitate a singer or reuse the uploaded track.</p>
+      </article>
+    </section>
+
+    <section class="section-head"><div><p class="eyebrow">YOUR OFFLINE MIXING ASSISTANT</p><h2>AMUTHAN AI</h2></div><span class="section-note">LOCAL COMMANDS · NO CHAT MODEL REQUIRED</span></section>
+    <section class="panel assistant-panel">
+      <div class="assistant-header"><span class="assistant-avatar">AI</span><div><b>AMUTHAN AI</b><small id="assistantModeLabel">Offline command assistant · Tamil / English</small></div><select id="voiceLanguage" aria-label="Voice input language"><option value="ta-IN">தமிழ்</option><option value="en-US">English</option></select><button id="voiceInputBtn" type="button">🎙 VOICE INPUT</button></div>
+      <div class="assistant-messages" id="assistantMessages" aria-live="polite"><div class="assistant-message assistant">வணக்கம்! I can control supported audio tools. Try “increase deep bass”, “make this song smoother”, or “analyze this track”.</div></div>
+      <form class="assistant-form" id="assistantForm"><input id="assistantInput" type="text" autocomplete="off" placeholder="Ask AMUTHAN AI / AMUTHAN AI-யிடம் கேளுங்கள்…" aria-label="Message AMUTHAN AI"><button type="submit">SEND</button></form>
+      <p class="hint" id="onlineNotice">Offline commands work locally. Cloud chat is unavailable until an online provider is explicitly configured.</p>
+    </section>
+
+    <section class="section-head"><div><p class="eyebrow">LOCAL DSP CLEANUP · NO UPLOAD</p><h2>AMUTHAN AI · SOUND CLEANER</h2></div><span class="section-note">HEURISTIC AUDIO REPAIR · SOURCE PRESERVED</span></section>
+    <section class="production-grid">
+      <article class="panel production-card cleaner-card">
+        <div class="card-title"><span class="icon cyan">✧</span><div><h3>ONE-CLICK CLEAN & BOOST</h3><small>Noise, hum, clicks, rumble, clarity and safe peak control</small></div></div>
+        <div class="cleaner-actions">
+          <button id="soundCleanBtn" class="large-action" type="button">✨ ONE-CLICK SOUND CLEAN & BOOST</button>
+          <button id="repairBtn" class="large-action secondary-action" type="button">🛠️ AUTO AUDIO REPAIR</button>
+        </div>
+        <p id="cleanerStatus" class="hint" aria-live="polite">Uses local DSP analysis and filters, not a trained restoration model. Results depend on the recording.</p>
+        <p id="cleanerReport" class="process-report" hidden></p>
+        <div class="clean-preview-actions">
+          <button id="cleanCompareBtn" type="button" aria-pressed="false">BEFORE / AFTER PREVIEW</button>
+          <a id="cleanedDownload" class="stem-download" hidden>DOWNLOAD CLEANED WAV</a>
+        </div>
+        <audio id="cleanedAudio" controls hidden></audio>
+        <p class="hint">Original audio remains unchanged in the main player. Comparison switches between the original and the cleaned render.</p>
+      </article>
+      <article class="panel production-card bass-boost-card">
+        <div class="card-title"><span class="icon purple">〰</span><div><h3>ONE-CLICK SMOOTH BASS BOOST</h3><small>Analyzes low-band energy and adapts the bass amount</small></div></div>
+        <button id="smoothBassBtn" class="large-action" type="button">🔥 SMOOTH BASS BOOST</button>
+        <p id="smoothBassStatus" class="hint" aria-live="polite">Measures the selected track locally, then applies a capped low shelf and rumble filter.</p>
+        <div class="bass-quality-pills"><span>DEEP</span><span>SUB</span><span>PUNCH</span><span>SOFT</span><span>CLEAN</span><span>DJ</span></div>
+      </article>
+    </section>
+
+    <section class="section-head"><div><p class="eyebrow">CLIPPING-PROTECTED OUTPUT</p><h2>AMUTHAN AI · HIGH VOLUME MASTER</h2></div><span class="section-note">GAIN STAGING · COMPRESSOR · OUTPUT LIMITER</span></section>
+    <section class="panel high-volume-panel">
+      <div class="volume-controls">
+        <div class="range-line"><label for="masterVolume">MASTER VOLUME</label><input id="masterVolume" type="range" min="0" max="2" step=".01" value=".8"><output id="masterVolumeOut">80%</output></div>
+        <div class="range-line"><label for="loudnessAmount">LOUDNESS ENHANCEMENT</label><input id="loudnessAmount" type="range" min="0" max="9" step=".5" value="0"><output id="loudnessAmountOut">0 dB</output></div>
+        <div class="range-line"><label for="dynamicRange">DYNAMIC RANGE CONTROL</label><input id="dynamicRange" type="range" min="0" max="100" value="45"><output id="dynamicRangeOut">45%</output></div>
+        <div class="range-line"><label for="bassVolume">BASS VOLUME</label><input id="bassVolume" type="range" min="-6" max="6" step=".5" value="0"><output id="bassVolumeOut">0 dB</output></div>
+        <div class="range-line"><label for="trebleVolume">TREBLE VOLUME</label><input id="trebleVolume" type="range" min="-6" max="6" step=".5" value="0"><output id="trebleVolumeOut">0 dB</output></div>
+        <div class="range-line"><label for="vocalVolume">VOCAL PRESENCE</label><input id="vocalVolume" type="range" min="-6" max="6" step=".5" value="0"><output id="vocalVolumeOut">0 dB</output></div>
+      </div>
+      <div class="master-options">
+        <label><input id="highVolumeToggle" type="checkbox"> HIGH VOLUME MODE</label>
+        <label><input id="loudnessToggle" type="checkbox"> LOUDNESS ENHANCEMENT</label>
+        <label><input id="agcToggle" type="checkbox"> AUTOMATIC GAIN CONTROL</label>
+        <div class="range-line"><label for="soundPreset">SOUND PRESET</label><select id="soundPreset"><option value="balanced">Balanced Master</option><option value="studio">Studio Clean</option><option value="crystal">Crystal Clear</option><option value="deep">Deep Bass DJ</option><option value="smooth">Smooth Bass Boost</option><option value="high">High Volume DJ</option><option value="vocal">Vocal Clear</option><option value="old">Old Song Restoration</option><option value="headphones">Headphone Mode</option><option value="speaker">Speaker Mode</option></select><button id="saveSoundPreset" type="button">SAVE CUSTOM</button></div>
+        <div class="meter-row"><label for="outputMeter">OUTPUT LEVEL</label><meter id="outputMeter" min="0" max="1" low=".45" high=".85" optimum=".55" value="0"></meter><output id="outputMeterText">-∞ dBFS</output></div>
+        <p class="volume-warning" id="volumeWarning" aria-live="polite">Limiter active. Very high output may sound compressed; speaker/headphone loudness can still be unsafe.</p>
+        <button id="resetAudioBtn" type="button">RESET AUDIO SETTINGS</button>
+      </div>
+      <p class="hint">Vocal Presence boosts the mid band; it does not isolate a voice. Gain is capped and a final -1 dBFS safety ceiling prevents digital full-scale peaks, but it cannot prevent analog distortion or unsafe speaker/headphone loudness.</p>
+    </section>
+
+    <section class="section-head"><div><p class="eyebrow">LOCAL AUDIO WORKSPACE</p><h2>STEM SEPARATION</h2></div><span class="section-note">VOCALS · DRUMS · INSTRUMENTAL</span></section>
+    <section class="panel stems-panel">
+      <div class="stem-intro"><div><h3>Extract and audition track layers</h3><p>Choose an operation to generate downloadable, independently controllable audio layers.</p></div><span class="ai-tag">LOCAL DSP ESTIMATES</span></div>
+      <div class="separation-actions">
+        <button class="separate-btn" data-separation="vocal" type="button">🎙 VOCAL REMOVER <small>Center / side vocal estimate</small></button>
+        <button class="separate-btn" data-separation="drum" type="button">🥁 BEAT & DRUM REMOVER <small>Transient-focused estimate</small></button>
+        <button class="separate-btn" data-separation="music" type="button">🎹 MUSIC REMOVER <small>Instrumental estimate</small></button>
+        <button class="separate-btn ai-separate-btn" data-separation="demucs" type="button">✦ LOCAL AI STEMS <small>Optional Demucs model · vocals, drums, bass, other</small></button>
+      </div>
+      <div class="processing-status" id="processingStatus" aria-live="polite" hidden>
+        <span id="processingMessage">Preparing audio…</span><progress id="processingProgress" max="100" value="0"></progress>
+      </div>
+      <div class="stem-grid" id="stemGrid" aria-live="polite">
+        <div class="stem-placeholder">Load a track, then choose a separation operation. Processing runs locally in this browser.</div>
+      </div>
+      <p class="hint">These are fast DSP-based estimates, not an AI source-separation model. Results vary by mix; true AI stem quality requires model weights not bundled with this offline website. Original audio is never uploaded.</p>
+    </section>
+
+    <section class="visualizer panel">
+      <div class="visual-top"><div><p class="eyebrow">AUDIO REACTIVE</p><h2>RGB SOUND VISUALIZER</h2></div><span class="live-pill"><i></i> LIVE</span></div>
+      <canvas id="visualizer" aria-label="Live frequency spectrum"></canvas>
+      <div class="visual-foot"><span>LOW FREQUENCY RESPONSE</span><span>DJ AMUTHAN © 2026</span></div>
+    </section>
+    <footer>DESIGNED FOR SOUND LOVERS <b>• DJ AMUTHAN</b></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
